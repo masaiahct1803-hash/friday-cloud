@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06111f">
+<meta name="description" content="FRIDAY — your personal AI assistant">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<title>FRIDAY AI | Cloud Edition</title>
+</head>
+<body>
+<div class="scanlines"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">◈</span> FRIDAY <small>CLOUD EDITION</small></a>
+  <div class="top-actions"><span class="online"><i></i> SYSTEM READY</span><button id="installBtn" class="outline hidden">Install app</button><button id="clearBtn" class="icon-btn" title="Clear conversation">↺</button></div>
+</header>
+<main class="layout">
+  <aside class="sidebar panel">
+    <div class="side-heading">SYSTEM MENU</div>
+    <button class="nav active" data-view="assistant">◉ <span>AI Assistant</span></button>
+    <button class="nav" data-view="memory">⌁ <span>Memory</span></button>
+    <button class="nav" data-view="tools">⌘ <span>Quick Tools</span></button>
+    <div class="side-status"><div class="side-heading">CORE STATUS</div><p><b class="pulse"></b> Interface online</p><p><b class="pulse"></b> Voice module ready</p><p><b class="pulse amber"></b> Cloud AI depends on setup</p></div>
+    <div class="side-foot">FRIDAY AI · CLOUD BUILD</div>
+  </aside>
+  <section class="main-area">
+    <section id="assistantView" class="view">
+      <div class="hero panel">
+        <div class="eyebrow">PERSONAL INTELLIGENCE SYSTEM</div>
+        <div class="reactor"><div class="reactor-inner"><span>F</span></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div></div>
+        <h1>Good day. <em>I'm FRIDAY.</em></h1>
+        <p class="hero-copy">Your cloud-connected personal AI assistant. What can I help you accomplish?</p>
+        <div class="chips"><button class="chip" data-prompt="Explain quantum computing in simple language.">Explain a complex topic</button><button class="chip" data-prompt="Help me plan my day and prioritize tasks.">Plan my day</button><button class="chip" data-prompt="Help me debug this code: ">Debug code</button></div>
+      </div>
+      <div class="chat-panel panel">
+        <div class="chat-head"><div><b>NEURAL INTERFACE</b><small>CONVERSATION CHANNEL</small></div><span id="connectionState" class="connection">CLOUD CONNECTION NOT TESTED</span></div>
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="welcome-msg"><span class="avatar">F</span><div><b>FRIDAY</b><p>Systems standing by. Send a message to begin. For full AI responses, connect your cloud deployment to an AI API key.</p></div></div>
+        </div>
+        <form id="chatForm" class="composer">
+          <button type="button" id="micBtn" class="mic" title="Speak">🎙</button>
+          <textarea id="prompt" rows="1" placeholder="Message FRIDAY..." aria-label="Message FRIDAY"></textarea>
+          <button type="submit" class="send">SEND <span>➤</span></button>
+        </form>
+        <div class="disclaimer">FRIDAY can make mistakes. Verify important information and review actions before relying on them.</div>
+      </div>
+    </section>
+    <section id="memoryView" class="view hidden">
+      <div class="panel content-panel"><div class="eyebrow">PERSONAL CONTEXT</div><h2>Memory Centre</h2><p>Conversation history is stored in this browser on this device. It is not automatically synced across devices.</p><div id="memoryList" class="memory-list"></div><button id="eraseMemory" class="danger">Erase browser memory</button></div>
+    </section>
+    <section id="toolsView" class="view hidden">
+      <div class="panel content-panel"><div class="eyebrow">ASSISTANT UTILITIES</div><h2>Quick Tools</h2><div class="tool-grid">
+      <button class="tool-card" data-prompt="Help me create a clear checklist for my next project."><strong>☷</strong><b>Project checklist</b><small>Turn a goal into steps</small></button>
+      <button class="tool-card" data-prompt="Create a focused study plan for me. Ask what subject and exam date I have."><strong>◷</strong><b>Study planner</b><small>Build a learning schedule</small></button>
+      <button class="tool-card" data-prompt="Summarize the following text in clear language: "><strong>▤</strong><b>Summarizer</b><small>Make long text easier</small></button>
+      <button class="tool-card" data-prompt="Help me brainstorm useful ideas for a project."><strong>✧</strong><b>Idea generator</b><small>Explore new approaches</small></button>
+      </div><p class="note">These tools send prompts to the AI assistant; they do not independently access your files or accounts.</p></div>
+    </section>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

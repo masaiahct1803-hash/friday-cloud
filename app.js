@@ -1,0 +1,23 @@
+const $=s=>document.querySelector(s), messagesEl=$("#messages"), promptEl=$("#prompt");
+const STORE="friday_cloud_history_v1";let history=loadHistory(), recognition=null, deferredInstall=null;
+function loadHistory(){try{return JSON.parse(localStorage.getItem(STORE)||"[]")}catch{return []}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(history.slice(-100)))}
+function renderMessage(role,text){const row=document.createElement("div");row.className="message "+role;const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;row.appendChild(bubble);messagesEl.appendChild(row);messagesEl.scrollTop=messagesEl.scrollHeight}
+function drawHistory(){messagesEl.innerHTML="";if(!history.length){messagesEl.innerHTML='<div class="welcome-msg"><span class="avatar">F</span><div><b>FRIDAY</b><p>Systems standing by. Send a message to begin.</p></div></div>';return}history.forEach(m=>renderMessage(m.role,m.content))}
+async function send(text){text=text.trim();if(!text)return;history.push({role:"user",content:text});persist();renderMessage("user",text);promptEl.value="";$("#connectionState").textContent="CONTACTING CLOUD…";$("#connectionState").style.color="#ffca72";$("#chatForm button[type=submit]").disabled=true;
+try{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:history.slice(-16)})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||"Cloud request failed ("+response.status+").");const answer=data.reply||"I couldn't create a response.";history.push({role:"assistant",content:answer});persist();renderMessage("assistant",answer);$("#connectionState").textContent="CLOUD RESPONSE RECEIVED";$("#connectionState").style.color="#68eeb5";speak(answer)}
+catch(e){const msg="I couldn't reach the cloud AI. "+e.message+" Check deployment settings and your API key.";history.push({role:"assistant",content:msg});persist();renderMessage("assistant",msg);$("#connectionState").textContent="CLOUD CONNECTION ISSUE";$("#connectionState").style.color="#ff9a9a"}
+finally{$("#chatForm button[type=submit]").disabled=false;promptEl.focus()}}
+$("#chatForm").addEventListener("submit",e=>{e.preventDefault();send(promptEl.value)});
+promptEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(promptEl.value)}});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{promptEl.value=b.dataset.prompt;promptEl.focus();if(b.classList.contains("chip"))send(promptEl.value)}));
+$("#clearBtn").onclick=()=>{if(confirm("Clear this browser's FRIDAY conversation?")){history=[];persist();drawHistory()}};
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===b));document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$("#"+b.dataset.view+"View").classList.remove("hidden");if(b.dataset.view==="memory")drawMemory()});
+function drawMemory(){const box=$("#memoryList");box.innerHTML="";if(!history.length){box.textContent="No saved conversation in this browser yet.";return}history.slice().reverse().forEach(m=>{const d=document.createElement("div");d.className="memory-item";d.textContent=m.role.toUpperCase()+": "+m.content;box.appendChild(d)})}
+$("#eraseMemory").onclick=()=>{if(confirm("Permanently erase conversation history stored in this browser?")){history=[];persist();drawMemory();drawHistory()}};
+function speak(t){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;window.speechSynthesis.speak(u)}
+$("#micBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice input is not supported in this browser. Try Chrome or Edge.");return}recognition=new SR();recognition.lang="en-IN";recognition.interimResults=false;recognition.onresult=e=>{promptEl.value=e.results[0][0].transcript;send(promptEl.value)};recognition.onerror=e=>alert("Microphone issue: "+e.error);recognition.start()};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").classList.remove("hidden")});
+$("#installBtn").onclick=async()=>{if(!deferredInstall){alert("Use your browser menu and choose Install app or Add to Home Screen.");return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").classList.add("hidden")};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+drawHistory();
